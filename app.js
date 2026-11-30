@@ -1,4 +1,4 @@
-// ===================== EDITABLE PORTFOLIO CONTENT =====================
+// ===================== PORTFOLIO CONTENT =====================
 
 const DEFAULT_CONTENT = {
   name: "Kanishka Senthilkumar",
@@ -59,35 +59,39 @@ const SKILLS = [
   }
 ];
 
+// ===================== PROJECTS =====================
+
 const PROJECTS = [
-    {
-        name: "Findmate AI",
-        image:"assets/project-images/findmate-ai.jpg",
-        description: "An AI-powered lost and found solution designed to help college students report, search, and recover lost items easily.",
-        technologies: "AI • Python • Web Development",
-        github: "https://github.com/kani07-sd/FINDMATE_AI",
-        demo: "https://findmate-ai-8v6e.onrender.com",
-        placeholder: false
-    },
-    {
-        name: "Uzhavan AI",
-        image:"assets/project-images/uzhavan-ai.jpg",
-        description: "An AI-powered agricultural assistant featuring FarmGPT for farmer support and a smart zonal irrigation system integrating soil moisture sensors and automated water control.",
-        technologies: "Python • Flask • Ollama • ESP32 • IoT",
-        github: "",
-        demo: "",
-        placeholder: false
-    },
-    {
-        name: "NEXOVA",
-        image:"assets/project-images/nexova.jpg",
-        description: "An AI-powered student career guidance platform that helps engineering students explore career paths, build skills, follow roadmaps, discover projects, and prepare for internships and placements.",
-        technologies: "Python • Flask • SQLite • HTML • CSS • JavaScript",
-        github: "https://github.com/kani07-sd/NEXOVA",
-        demo: "https://nexova-wado.onrender.com",
-        placeholder: false
-    }
+  {
+    name: "Findmate AI",
+    image: "assets/project-images/findmate-ai.jpg",
+    description: "An AI-powered lost and found solution designed to help college students report, search, and recover lost items easily.",
+    technologies: "AI • Python • Web Development",
+    github: "https://github.com/kani07-sd/FINDMATE_AI",
+    demo: "https://findmate-ai-8v6e.onrender.com",
+    placeholder: false
+  },
+  {
+    name: "Uzhavan AI",
+    image: "assets/project-images/uzhavan-ai.jpg",
+    description: "An AI-powered agricultural assistant featuring FarmGPT for farmer support and a smart zonal irrigation system integrating soil moisture sensors and automated water control.",
+    technologies: "Python • Flask • Ollama • ESP32 • IoT",
+    github: "",
+    demo: "",
+    placeholder: false
+  },
+  {
+    name: "NEXOVA",
+    image: "assets/project-images/nexova.jpg",
+    description: "An AI-powered student career guidance platform that helps engineering students explore career paths, build skills, follow roadmaps, discover projects, and prepare for internships and placements.",
+    technologies: "Python • Flask • SQLite • HTML • CSS • JavaScript",
+    github: "https://github.com/kani07-sd/NEXOVA",
+    demo: "https://nexova-wado.onrender.com",
+    placeholder: false
+  }
 ];
+
+// ===================== CERTIFICATES =====================
 
 const CERTIFICATES = [
   {
@@ -110,7 +114,7 @@ const CERTIFICATES = [
   },
   {
     name: "Neuroverse'26 AI Hackathon",
-    organization: "KPRIET,Coimbatore",
+    organization: "KPRIET, Coimbatore",
     date: "2026",
     image: "assets/certificates/kpr.jpg.jpeg"
   },
@@ -122,18 +126,17 @@ const CERTIFICATES = [
   },
   {
     name: "Mirai'26",
-    organization: "Kongu engineering College,erode",
+    organization: "Kongu Engineering College, Erode",
     date: "2026",
     image: "assets/certificates/mirai.jpg.jpeg"
   }
 ];
-const STORAGE_KEY = "kanishkaPortfolioV1";
+
+// ===================== STATIC CONTENT =====================
 
 let content = { ...DEFAULT_CONTENT };
 let photoData = "";
 let avatarVideoData = "";
-let resumeData = "";
-let resumeName = "";
 let speechUtterance = null;
 let speechPaused = false;
 
@@ -144,9 +147,37 @@ function safeText(v) {
   return String(v ?? "");
 }
 
+function escapeHTML(s) {
+  return safeText(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function escapeAttr(s) {
+  return escapeHTML(s).replace(/`/g, "&#96;");
+}
+
+function showToast(msg) {
+  const t = $("#toast");
+  if (!t) return;
+
+  t.textContent = msg;
+  t.classList.add("show");
+
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+// ===================== RENDER PORTFOLIO =====================
+
 function renderContent() {
+
   $$("[data-edit]").forEach(el => {
     const key = el.dataset.edit;
+
     if (content[key] !== undefined) {
       el.textContent = content[key];
     }
@@ -179,7 +210,9 @@ function renderContent() {
     ).join("")
   ).join("");
 
- $("#projectsGrid").innerHTML = PROJECTS.map((p, i) =>
+  // PROJECTS
+
+  $("#projectsGrid").innerHTML = PROJECTS.map(p =>
     `<article class="project-card">
       <div class="project-art">
         <img
@@ -187,9 +220,7 @@ function renderContent() {
           src="${escapeAttr(p.image)}"
           alt="${escapeAttr(p.name)}"
         >
-        <small class="placeholder-label">
-          FEATURED PROJECT
-        </small>
+        <small class="placeholder-label">FEATURED PROJECT</small>
       </div>
 
       <div class="project-body">
@@ -204,40 +235,45 @@ function renderContent() {
           ${p.github
             ? `<a href="${escapeAttr(p.github)}" target="_blank" rel="noopener">GitHub ↗</a>`
             : "<span>GitHub link pending</span>"}
+
           ${p.demo
             ? `<a href="${escapeAttr(p.demo)}" target="_blank" rel="noopener">Live demo ↗</a>`
             : "<span>Live demo pending</span>"}
         </div>
       </div>
     </article>`
-).join("");
+  ).join("");
+
+  // CERTIFICATES
 
   $("#certGrid").innerHTML = CERTIFICATES.map(c =>
-  `<article class="cert-card">
-    <div class="cert-art">
-      <img
-        src="${escapeAttr(c.image)}"
-        alt="${escapeAttr(c.name)}"
-        class="cert-image"
-      >
-    </div>
+    `<article class="cert-card">
+      <div class="cert-art">
+        <img
+          src="${escapeAttr(c.image)}"
+          alt="${escapeAttr(c.name)}"
+          class="cert-image"
+        >
+      </div>
 
-    <div class="cert-body">
-      <small>VERIFIED LEARNING</small>
-      <h3>${escapeHTML(c.name)}</h3>
-      <p>${escapeHTML(c.organization)} · ${escapeHTML(c.date)}</p>
+      <div class="cert-body">
+        <small>VERIFIED LEARNING</small>
+        <h3>${escapeHTML(c.name)}</h3>
+        <p>${escapeHTML(c.organization)} · ${escapeHTML(c.date)}</p>
 
-      <a
-        href="${escapeAttr(c.image)}"
-        target="_blank"
-        rel="noopener"
-        class="cert-view"
-      >
-        View Certificate ↗
-      </a>
-    </div>
-  </article>`
-).join("");
+        <a
+          href="${escapeAttr(c.image)}"
+          target="_blank"
+          rel="noopener"
+          class="cert-view"
+        >
+          View Certificate ↗
+        </a>
+      </div>
+    </article>`
+  ).join("");
+
+  // SOCIAL LINKS
 
   const socials = [
     ["LinkedIn", content.linkedin],
@@ -249,183 +285,28 @@ function renderContent() {
     ? socials.map(([n, u]) =>
         `<a href="${escapeAttr(u)}" target="_blank" rel="noopener">${n} ↗</a>`
       ).join("")
-    : '<span class="muted-note">Add your social profile URLs in Edit mode.</span>';
+    : '<span class="muted-note">Connect with me through my contact details.</span>';
+
+  // AVATAR
 
   if (avatarVideoData) {
     $("#avatarVideo").src = avatarVideoData;
     $("#avatarVideo").style.display = "block";
     $("#avatarEmpty").style.display = "none";
-    $("#avatarVideo").poster =
-      photoData || "assets/profile-placeholder.svg";
-    $("#avatarStatus").textContent =
-      "Your uploaded AI talking video is ready. Video controls include play, pause, replay and mute.";
+    $("#avatarVideo").poster = photoData || "assets/profile-placeholder.svg";
   } else {
     $("#avatarVideo").removeAttribute("src");
     $("#avatarVideo").style.display = "none";
     $("#avatarEmpty").style.display = "block";
   }
 
+  // FOOTER YEAR
+
   $("#year").textContent =
     $("#footerYear").textContent = new Date().getFullYear();
 }
 
-function escapeHTML(s) {
-  return safeText(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-function escapeAttr(s) {
-  return escapeHTML(s).replace(/`/g, "&#96;");
-}
-
-function showToast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2400);
-}
-
-function loadSaved() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "{}"
-    );
-
-    content = { ...DEFAULT_CONTENT, ...saved.content };
-    photoData = saved.photo || "";
-    avatarVideoData = saved.video || "";
-    resumeData = saved.resume || "";
-    resumeName = saved.resumeName || "";
-  } catch (e) {
-    content = { ...DEFAULT_CONTENT };
-  }
-}
-
-function persist() {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        content,
-        photo: photoData,
-        video: avatarVideoData,
-        resume: resumeData,
-        resumeName
-      })
-    );
-
-    showToast("Portfolio changes saved in this browser.");
-  } catch (e) {
-    showToast("Storage is full. Try a smaller image or video file.");
-  }
-}
-
-function openEditor() {
-  document.body.classList.add("editor-open");
-
-  $$("[data-field]").forEach(el => {
-    el.value = content[el.dataset.field] || "";
-  });
-}
-
-function closeEditor() {
-  document.body.classList.remove("editor-open");
-}
-
-function saveEditor() {
-  $$("[data-field]").forEach(el => {
-    content[el.dataset.field] = el.value.trim();
-  });
-
-  renderContent();
-  persist();
-  closeEditor();
-}
-
-$("#editToggle").addEventListener("click", openEditor);
-$("#closeEditor").addEventListener("click", closeEditor);
-$("#editBackdrop").addEventListener("click", closeEditor);
-$("#saveEdits").addEventListener("click", saveEditor);
-$("#saveEditsBottom").addEventListener("click", saveEditor);
-
-$("#resetEdits").addEventListener("click", () => {
-  if (confirm("Reset all text and uploaded media to the original placeholders?")) {
-    content = { ...DEFAULT_CONTENT };
-    photoData = "";
-    avatarVideoData = "";
-    resumeData = "";
-    resumeName = "";
-
-    localStorage.removeItem(STORAGE_KEY);
-    renderContent();
-    openEditor();
-    showToast("Portfolio reset.");
-  }
-});
-
-function readUpload(input, callback, maxMB) {
-  const f = input.files?.[0];
-
-  if (!f) return;
-
-  if (f.size > maxMB * 1024 * 1024) {
-    showToast(`Please choose a file smaller than ${maxMB} MB.`);
-    input.value = "";
-    return;
-  }
-
-  const r = new FileReader();
-
-  r.onload = () => {
-    callback(r.result, f);
-    persist();
-    renderContent();
-  };
-
-  r.readAsDataURL(f);
-}
-
-$("#photoUpload").addEventListener("change", e =>
-  readUpload(e.target, data => {
-    photoData = data;
-    showToast("Profile photo updated.");
-  }, 5)
-);
-
-$("#videoUpload").addEventListener("change", e =>
-  readUpload(e.target, data => {
-    avatarVideoData = data;
-    showToast("Avatar video uploaded.");
-  }, 25)
-);
-
-$("#resumeUpload").addEventListener("change", e =>
-  readUpload(e.target, (data, file) => {
-    resumeData = data;
-    resumeName = file.name;
-    $("#resumeStatus").textContent = `Ready: ${resumeName}`;
-    showToast("Resume PDF added.");
-  }, 8)
-);
-
-$("#resumeButton").addEventListener("click", () => {
-  if (!resumeData) {
-    showToast("Upload your resume PDF in Edit portfolio first.");
-    return;
-  }
-
-  const a = document.createElement("a");
-  a.href = resumeData;
-  a.download = resumeName || "Kanishka-Senthilkumar-Resume.pdf";
-  a.click();
-});
-
-// ===================== FEMALE-SOUNDING ENGLISH VOICE =====================
+// ===================== VOICE INTRODUCTION =====================
 
 function getFemaleEnglishVoice() {
   const voices = window.speechSynthesis.getVoices();
@@ -447,6 +328,7 @@ function getFemaleEnglishVoice() {
 }
 
 function speak() {
+
   if (avatarVideoData) {
     const v = $("#avatarVideo");
     v.muted = false;
@@ -473,9 +355,7 @@ function speak() {
     speechUtterance.lang = femaleVoice.lang;
   } else {
     speechUtterance.lang = "en-IN";
-    showToast(
-      "No matching female English voice found. Using the default English voice."
-    );
+    showToast("Using the default English voice.");
   }
 
   speechUtterance.rate = 0.94;
@@ -489,24 +369,24 @@ function speak() {
 
   speechUtterance.onend = () => {
     $("#avatarStatus").textContent =
-      "Voice preview finished. Upload an AI talking video for synchronized lip movement.";
+      "Voice preview finished.";
   };
 
   speechSynthesis.speak(speechUtterance);
 }
 
-// Load available browser voices.
 if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = () => {
     speechSynthesis.getVoices();
   };
 }
 
-// ===================== VOICE BUTTON CONTROLS =====================
+// ===================== VOICE CONTROLS =====================
 
 $("#meetButton").addEventListener("click", speak);
 
 $("#pauseButton").addEventListener("click", () => {
+
   if (avatarVideoData) {
     const v = $("#avatarVideo");
 
@@ -515,13 +395,17 @@ $("#pauseButton").addEventListener("click", () => {
     } else {
       v.pause();
     }
+
   } else if ("speechSynthesis" in window) {
+
     if (speechSynthesis.speaking && !speechSynthesis.paused) {
       speechSynthesis.pause();
       speechPaused = true;
+
     } else if (speechPaused) {
       speechSynthesis.resume();
       speechPaused = false;
+
     } else {
       speak();
     }
@@ -529,6 +413,7 @@ $("#pauseButton").addEventListener("click", () => {
 });
 
 $("#replayButton").addEventListener("click", () => {
+
   if (avatarVideoData) {
     const v = $("#avatarVideo");
     v.currentTime = 0;
@@ -539,23 +424,40 @@ $("#replayButton").addEventListener("click", () => {
 });
 
 $("#muteButton").addEventListener("click", () => {
+
   if (avatarVideoData) {
     const v = $("#avatarVideo");
     v.muted = !v.muted;
     $("#muteButton").textContent = v.muted ? "×" : "♫";
+
   } else if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
-    $("#avatarStatus").textContent =
-      "Voice preview stopped.";
+    $("#avatarStatus").textContent = "Voice preview stopped.";
   }
+});
+
+// ===================== RESUME DOWNLOAD =====================
+
+// Add your resume PDF to the assets folder.
+// Change this path to match your actual PDF filename.
+
+$("#resumeButton").addEventListener("click", () => {
+  const resumePath = "assets/Kanishka-Senthilkumar-Resume.pdf";
+
+  const a = document.createElement("a");
+  a.href = resumePath;
+  a.download = "Kanishka-Senthilkumar-Resume.pdf";
+  a.click();
 });
 
 // ===================== CONTACT FORM =====================
 
 $("#contactForm").addEventListener("submit", e => {
+
   e.preventDefault();
 
   const d = new FormData(e.currentTarget);
+
   const subject = encodeURIComponent(d.get("subject"));
 
   const body = encodeURIComponent(
@@ -583,7 +485,9 @@ const navLinks = $$(".side-nav a");
 
 const observer = new IntersectionObserver(entries =>
   entries.forEach(e => {
+
     if (e.isIntersecting) {
+
       navLinks.forEach(a =>
         a.classList.toggle(
           "active",
@@ -604,6 +508,7 @@ sections.forEach(s => observer.observe(s));
 
 const revealObserver = new IntersectionObserver(entries =>
   entries.forEach(e => {
+
     if (e.isIntersecting) {
       e.target.classList.add("visible");
       revealObserver.unobserve(e.target);
@@ -619,5 +524,4 @@ $$(".hero-copy,.hero-visual").forEach(el => {
 
 // ===================== START PORTFOLIO =====================
 
-loadSaved();
 renderContent();
