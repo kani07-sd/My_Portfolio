@@ -65,8 +65,8 @@ const PROJECTS = [
         image:"assets/project-images/findmate-ai.jpg",
         description: "An AI-powered lost and found solution designed to help college students report, search, and recover lost items easily.",
         technologies: "AI • Python • Web Development",
-        github: "",
-        demo: "",
+        github: "https://github.com/kani07-sd/FINDMATE_AI",
+        demo: "https://findmate-ai-8v6e.onrender.com",
         placeholder: false
     },
     {
@@ -83,8 +83,8 @@ const PROJECTS = [
         image:"assets/project-images/nexova.jpg",
         description: "An AI-powered student career guidance platform that helps engineering students explore career paths, build skills, follow roadmaps, discover projects, and prepare for internships and placements.",
         technologies: "Python • Flask • SQLite • HTML • CSS • JavaScript",
-        github: "",
-        demo: "",
+        github: "https://github.com/kani07-sd/NEXOVA",
+        demo: "https://nexova-wado.onrender.com",
         placeholder: false
     }
 ];
