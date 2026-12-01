@@ -8,16 +8,16 @@ const DEFAULT_CONTENT = {
   location: "Erode, Tamil Nadu, India",
   shortLocation: "ERODE, INDIA",
   email: "kanishka8740@gmail.com",
-  phone: "",
-  linkedin: "",
-  github: "",
+  phone: "8778148740",
+  linkedin: "https://www.linkedin.com/in/kanishka-senthilkumar-6561b0386?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+  github: "https://github.com/kani07-sd",
   instagram: "",
   degree: "B.Tech – Artificial Intelligence and Data Science",
   institution: "Velalar College of Engineering and Technology",
   eduLocation: "Erode, Tamil Nadu",
-  studyYear: "[Add year]",
-  graduationYear: "[Add year]",
-  cgpa: "[Add CGPA]",
+  studyYear: "Second year",
+  graduationYear: "2029",
+  cgpa: "9.80/10",
   aboutIntro: "Hello! I'm an enthusiastic Artificial Intelligence and Data Science undergraduate passionate about building intelligent solutions that solve real-world problems.",
   aboutBody1: "I'm currently pursuing my B.Tech in Artificial Intelligence and Data Science, where I'm developing my knowledge in programming, artificial intelligence, machine learning, and software development.",
   aboutBody2: "I enjoy exploring emerging technologies and transforming ideas into practical applications through continuous learning, experimentation, and hands-on projects.",
@@ -28,6 +28,14 @@ const DEFAULT_CONTENT = {
   welcomeSpeech: "Hey there! Welcome to my portfolio! I'm Kanishka Senthilkumar, an Artificial Intelligence and Data Science undergraduate. I'm passionate about exploring AI, programming, and emerging technologies. Here, you'll get to know about my skills, education, projects, and my journey towards becoming an AI Engineer. Feel free to explore my portfolio. Thank you for visiting, and I hope you enjoy your experience!"
 };
 
+// ===================== ASSET FILE PATHS =====================
+
+const PROFILE_IMAGE = "assets/profile.jpeg";
+const AVATAR_VIDEO = "assets/intro.mp4";
+const RESUME_FILE = "assets/Kanishka-Senthilkumar-Resume.pdf";
+
+// ===================== INTERESTS =====================
+
 const INTERESTS = [
   "Artificial Intelligence & Machine Learning",
   "Python and Java Programming",
@@ -37,6 +45,8 @@ const INTERESTS = [
   "AI-Powered Applications",
   "Hardware and Software Integration"
 ];
+
+// ===================== SKILLS =====================
 
 const SKILLS = [
   {
@@ -135,10 +145,9 @@ const CERTIFICATES = [
 // ===================== STATIC CONTENT =====================
 
 let content = { ...DEFAULT_CONTENT };
-let photoData = "";
-let avatarVideoData = "";
 let speechUtterance = null;
 let speechPaused = false;
+let videoAvailable = false;
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -183,23 +192,24 @@ function renderContent() {
     }
   });
 
+  // EMAIL LINK
   $("#emailLink").href =
     "mailto:" + encodeURIComponent(content.email || "");
 
-  $("#miniAvatar").innerHTML = photoData
-    ? `<img src="${photoData}" alt="">`
-    : "<span>KS</span>";
+  // PROFILE IMAGE
+  $("#profileImage").src = PROFILE_IMAGE;
+  $("#miniAvatar").innerHTML =
+    `<img src="${escapeAttr(PROFILE_IMAGE)}" alt="Kanishka">`;
 
-  if (photoData) {
-    $("#profileImage").src = photoData;
-  }
-
+  // WELCOME SPEECH
   $("#welcomeSpeech").textContent = content.welcomeSpeech;
 
+  // INTERESTS
   $("#interestList").innerHTML = INTERESTS.map(x =>
     `<div class="interest-item">${escapeHTML(x)}</div>`
   ).join("");
 
+  // SKILLS
   $("#skillsGrid").innerHTML = SKILLS.map(group =>
     group.items.map(([symbol, name]) =>
       `<article class="skill-card">
@@ -211,7 +221,6 @@ function renderContent() {
   ).join("");
 
   // PROJECTS
-
   $("#projectsGrid").innerHTML = PROJECTS.map(p =>
     `<article class="project-card">
       <div class="project-art">
@@ -245,7 +254,6 @@ function renderContent() {
   ).join("");
 
   // CERTIFICATES
-
   $("#certGrid").innerHTML = CERTIFICATES.map(c =>
     `<article class="cert-card">
       <div class="cert-art">
@@ -274,7 +282,6 @@ function renderContent() {
   ).join("");
 
   // SOCIAL LINKS
-
   const socials = [
     ["LinkedIn", content.linkedin],
     ["GitHub", content.github],
@@ -287,21 +294,28 @@ function renderContent() {
       ).join("")
     : '<span class="muted-note">Connect with me through my contact details.</span>';
 
-  // AVATAR
+  // INTRODUCTION VIDEO
+  const video = $("#avatarVideo");
 
-  if (avatarVideoData) {
-    $("#avatarVideo").src = avatarVideoData;
-    $("#avatarVideo").style.display = "block";
+  video.poster = PROFILE_IMAGE;
+  video.src = AVATAR_VIDEO;
+  video.load();
+
+  video.addEventListener("loadeddata", () => {
+    videoAvailable = true;
+    video.style.display = "block";
     $("#avatarEmpty").style.display = "none";
-    $("#avatarVideo").poster = photoData || "assets/profile-placeholder.svg";
-  } else {
-    $("#avatarVideo").removeAttribute("src");
-    $("#avatarVideo").style.display = "none";
+    $("#avatarStatus").textContent = "Your introduction video is ready.";
+  }, { once: true });
+
+  video.addEventListener("error", () => {
+    videoAvailable = false;
+    video.style.display = "none";
     $("#avatarEmpty").style.display = "block";
-  }
+    $("#avatarStatus").textContent = "Video could not be loaded. Voice preview is available.";
+  }, { once: true });
 
   // FOOTER YEAR
-
   $("#year").textContent =
     $("#footerYear").textContent = new Date().getFullYear();
 }
@@ -329,15 +343,19 @@ function getFemaleEnglishVoice() {
 
 function speak() {
 
-  if (avatarVideoData) {
+  // Play introduction video if it has loaded
+  if (videoAvailable) {
     const v = $("#avatarVideo");
     v.muted = false;
+
     v.play().catch(() =>
-      showToast("Tap play on the video to start.")
+      showToast("Tap the video to start playback.")
     );
+
     return;
   }
 
+  // Otherwise use browser voice
   if (!("speechSynthesis" in window)) {
     showToast("Speech playback is not supported in this browser.");
     return;
@@ -368,8 +386,7 @@ function speak() {
   };
 
   speechUtterance.onend = () => {
-    $("#avatarStatus").textContent =
-      "Voice preview finished.";
+    $("#avatarStatus").textContent = "Voice preview finished.";
   };
 
   speechSynthesis.speak(speechUtterance);
@@ -381,17 +398,17 @@ if ("speechSynthesis" in window) {
   };
 }
 
-// ===================== VOICE CONTROLS =====================
+// ===================== VOICE / VIDEO CONTROLS =====================
 
 $("#meetButton").addEventListener("click", speak);
 
 $("#pauseButton").addEventListener("click", () => {
 
-  if (avatarVideoData) {
+  if (videoAvailable) {
     const v = $("#avatarVideo");
 
     if (v.paused) {
-      v.play();
+      v.play().catch(() => {});
     } else {
       v.pause();
     }
@@ -414,7 +431,7 @@ $("#pauseButton").addEventListener("click", () => {
 
 $("#replayButton").addEventListener("click", () => {
 
-  if (avatarVideoData) {
+  if (videoAvailable) {
     const v = $("#avatarVideo");
     v.currentTime = 0;
     v.play().catch(() => {});
@@ -425,29 +442,27 @@ $("#replayButton").addEventListener("click", () => {
 
 $("#muteButton").addEventListener("click", () => {
 
-  if (avatarVideoData) {
+  if (videoAvailable) {
     const v = $("#avatarVideo");
     v.muted = !v.muted;
     $("#muteButton").textContent = v.muted ? "×" : "♫";
 
   } else if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
+    speechPaused = false;
     $("#avatarStatus").textContent = "Voice preview stopped.";
   }
 });
 
 // ===================== RESUME DOWNLOAD =====================
 
-// Add your resume PDF to the assets folder.
-// Change this path to match your actual PDF filename.
-
 $("#resumeButton").addEventListener("click", () => {
-  const resumePath = "assets/Kanishka-Senthilkumar-Resume.pdf";
-
   const a = document.createElement("a");
-  a.href = resumePath;
+  a.href = RESUME_FILE;
   a.download = "Kanishka-Senthilkumar-Resume.pdf";
+  document.body.appendChild(a);
   a.click();
+  a.remove();
 });
 
 // ===================== CONTACT FORM =====================
